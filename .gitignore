@@ -1,0 +1,24 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Model checkpoints & generated outputs
+*.pth
+*.pt
+*.onnx
+artifacts/
+metrics.json
+
+# Testing / IDE / OS
+.pytest_cache/
+.coverage
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
