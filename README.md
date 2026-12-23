@@ -20,6 +20,26 @@ Binary computer vision classifier (**ResNet18**, PyTorch) trained with **dual-st
 
 ---
 
+## Verified Leakage Ablation (`Nike` vs. `Nike` — Matched Brand, T4 GPU)
+
+Trained with `model_training/train.py` on **matched-brand** committed assets (`images/original_logo/Nike`: `300` real vs. `images/counterfeit/Nike`: `1,006` synthetic fakes = **`1,306` images**) using **ResNet18**, Adam (`lr=1e-4`), batch `16`, `15` epochs, best val-accuracy checkpoint, `seed=42`. *(Using matched brands avoids the shortcut of distinguishing `Adidas`/`Fila`/`Jordan` reals from `Nike`/`New Balance` fakes.)*
+
+| Metric | Legacy `--split-mode stratified` | Leakage-Free `--split-mode group` | Delta |
+| :--- | :---: | :---: | :---: |
+| Train / Val split | `1,044` / `262` | `1,094` / `212` | Unseen base logos held out |
+| Epoch 1 Train → Val Acc | `86.69%` → `99.62%` | `89.95%` → `83.96%` | Removes epoch-1 leakage |
+| **Best Val Accuracy** | **`100.00%`** (`262/262`) | **`93.87%`** (`199/212`, epoch 6) | **`-6.13 pp`** |
+| **Fake Precision / Recall / F1** | `1.0000` / `1.0000` / `1.0000` | **`0.9270` / `1.0000` / `0.9621`** | `0` missed fakes |
+| **Real Precision / Recall / F1** | `1.0000` / `1.0000` / `1.0000` | **`1.0000` / `0.7234` / `0.8395`** | Stricter unseen-logo bar |
+| **ROC-AUC** | `1.0000` | **`0.9171`** | **`-0.0829`** |
+| Confusion Matrix `[[Fake→Fake, Fake→Real], [Real→Fake, Real→Real]]` | `[[202, 0], [0, 60]]` | `[[165, 0], [13, 34]]` | `13` real→fake errors exposed |
+
+**Key ML Engineering Insights:**
+- Random image-level splitting leaked augmented/SDXL variants of the same base logo across train and val — inflating validation accuracy from **`93.87%` → `100.00%`** and ROC-AUC from **`0.9171` → `1.0000`**.
+- Under `group` splitting, validation loss climbed from `0.3326` (epoch 4) to `1.2054` (epoch 14) while training accuracy reached `99.63%`, confirming both the value of best-checkpoint selection (epoch 6) and the need for more distinct real base logos.
+
+---
+
 ## Verified Historical Evaluation (`4Errors.png`)
 
 Computed directly from the committed confusion matrix (`4Errors.png`, `20%` validation split — **736 held-out images**):
