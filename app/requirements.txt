@@ -1,0 +1,6 @@
+# Lightweight serving dependencies for Streamlit Community Cloud (zero PyTorch!)
+streamlit>=1.38.0,<2.0.0
+onnxruntime>=1.19.0,<2.0.0
+pillow>=10.0.0,<13.0.0
+numpy>=1.26.4,<3.0.0
+httpx>=0.27.0,<1.0.0
