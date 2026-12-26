@@ -28,7 +28,7 @@ jobs:
           pip install numpy pillow scikit-learn pytest
 
       - name: Byte-compile Python modules
-        run: python -m py_compile data_generation/generate_data.py model_training/train.py tests/*.py
+        run: python -m py_compile data_generation/generate_data.py model_training/train.py model_training/export_onnx.py app/streamlit_app.py tests/*.py
 
       - name: Run Pytest suite
         run: pytest -v
