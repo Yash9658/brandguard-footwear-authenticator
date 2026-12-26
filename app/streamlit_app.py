@@ -157,22 +157,26 @@ def main() -> None:
     verdict = "COUNTERFEIT (Fake)" if prob_fake >= prob_real else "AUTHENTIC (Real)"
     confidence = max(prob_fake, prob_real)
 
+    m1, m2, m3 = st.columns(3)
+    with m1:
+        with st.container(border=True):
+            st.metric("Verdict", "FAKE" if prob_fake >= prob_real else "REAL")
+    with m2:
+        with st.container(border=True):
+            st.metric("Confidence", f"{confidence:.1%}")
+    with m3:
+        with st.container(border=True):
+            st.metric("ONNX CPU Latency", f"{latency_ms:.1f} ms")
+
     left, right = st.columns([1, 1.4])
     with left:
         with st.container(border=True):
-            st.image(crop, caption=f"Preprocessed 224×224 input ({source_label})", width=280)
+            st.image(
+                crop,
+                caption=f"Preprocessed 224×224 input ({source_label})",
+                use_container_width=True,
+            )
     with right:
-        m1, m2, m3 = st.columns(3)
-        with m1:
-            with st.container(border=True):
-                st.metric("Verdict", "FAKE" if prob_fake >= prob_real else "REAL")
-        with m2:
-            with st.container(border=True):
-                st.metric("Confidence", f"{confidence:.1%}")
-        with m3:
-            with st.container(border=True):
-                st.metric("ONNX CPU Latency", f"{latency_ms:.1f} ms")
-
         with st.container(border=True):
             st.subheader(verdict)
             st.write(f"**Counterfeit (`Fake`):** `{prob_fake:.4f}`")
